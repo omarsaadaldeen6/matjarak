@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجرَك — الهوية البصرية v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--mj-bg);color:var(--mj-text);font-family:var(--mj-font);line-height:1.7;-webkit-font-smoothing:antialiased}
+  img{display:block}
+  a{color:inherit}
+  .wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+
+  /* أيقونات */
+  .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* الشريط العلوي */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(248,246,241,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--mj-line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:66px}
+  .brand-mini{display:flex;align-items:center;gap:9px;text-decoration:none}
+  .brand-mini b{font-size:20px;letter-spacing:-.01em;color:var(--mj-ink)}
+  .ver{font-size:11.5px;color:var(--mj-text-faint);border:1px solid var(--mj-line);background:#fff;padding:3px 10px;border-radius:999px}
+  .links{display:flex;gap:20px;font-size:13px;color:var(--mj-text-muted)}
+  .links a{text-decoration:none;padding:4px 0;border-bottom:1.5px solid transparent}
+  .links a:hover{color:var(--mj-teal-700);border-color:var(--mj-teal-400)}
+
+  /* الغلاف */
+  .hero{margin-top:26px;border-radius:30px;padding:52px 54px;position:relative;overflow:hidden;color:#fff;
+    background:
+      radial-gradient(110% 130% at 92% -12%, rgba(18,179,160,.24), transparent 55%),
+      radial-gradient(90% 110% at 0% 110%, rgba(23,65,79,.55), transparent 60%),
+      linear-gradient(150deg,#0a2029 0%,#06161f 100%);
+    border:1px solid rgba(255,255,255,.06)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:center}
+  .kicker{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:#8fb5bd}
+  .hero h1{margin:0;font-size:45px;line-height:1.3;letter-spacing:-.02em}
+  .hero h1 span{color:var(--mj-teal-400)}
+  .hero-sub{margin:14px 0 0;max-width:56ch;font-size:15.5px;color:#b9cbd1}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chip{font-size:12px;padding:5px 12px;border-radius:999px;color:#d7e4e8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13)}
+  .glass{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:26px;padding:34px 28px;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .glass b{font-size:31px;letter-spacing:-.01em;margin-top:10px}
+  .glass small{font-size:11.5px;letter-spacing:.16em;color:#8fb5bd}
+  .dots{display:flex;gap:8px;margin-top:18px}
+  .dots i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.35)}
+
+  /* الأقسام */
+  .section{padding:64px 0 0}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mj-teal-700);background:var(--mj-teal-50);border:1px solid #c9ece5;padding:4px 12px;border-radius:999px}
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mj-accent)}
+  .section h2{font-size:30px;line-height:1.4;letter-spacing:-.015em;margin:16px 0 8px}
+  .lead{max-width:76ch;margin:0 0 24px;font-size:15px;color:var(--mj-text-muted)}
+
+  /* الشعار */
+  .logo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .variant{margin:0;background:#fff;border:1px solid var(--mj-line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--mj-shadow-xs)}
+  .stage{border-radius:14px;min-height:152px;display:grid;place-items:center;padding:22px}
+  .stage.light{background:var(--mj-sand-50);border:1px dashed var(--mj-line-strong)}
+  .stage.dark{background:var(--mj-navy-900)}
+  .stage.sand{background:var(--mj-sand-100)}
+  .cap{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;color:var(--mj-text-muted)}
+  .cap code{font-size:10.5px;letter-spacing:.08em;color:var(--mj-text-faint)}
+  .lockup{display:flex;align-items:center;gap:12px}
+  .lockup b{font-size:30px;line-height:1.2;letter-spacing:-.01em;color:var(--mj-ink)}
+  .lockup.on-dark b{color:#fff}
+  .mono-row{display:flex;align-items:center;gap:22px}
+  .sizes{display:flex;align-items:flex-end;gap:14px}
+  .rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  .rule{background:#fff;border:1px solid var(--mj-line);border-radius:16px;padding:20px 22px}
+  .rule h3{margin:0 0 8px;font-size:14.5px}
+  .rule p,.rule li{font-size:13px;line-height:1.9;color:var(--mj-text-muted);margin:0}
+  .rule ul{margin:0;padding-inline-start:18px}
+  .rule .no{list-style:none;padding:0}
+  .rule .no li{padding-inline-start:20px;position:relative}
+  .rule .no li::before{content:"×";position:absolute;inset-inline-start:0;color:var(--mj-danger);font-weight:700}
+
+  /* الألوان */
+  .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .sw{background:#fff;border:1px solid var(--mj-line);border-radius:14px;overflow:hidden}
+  .sw-color{height:86px}
+  .sw-meta{padding:11px 13px}
+  .sw-meta b{display:block;font-size:12.5px}
+  .sw-meta code{display:block;direction:ltr;font-size:10.5px;color:var(--mj-text-faint);margin-top:1px}
+  .sw-meta small{display:block;font-size:10.5px;line-height:1.6;color:var(--mj-text-faint);margin-top:5px}
+  .sem-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .sem{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--mj-line);border-radius:999px;padding:6px 13px;font-size:12px;color:var(--mj-text-muted)}
+  .sem i{width:9px;height:9px;border-radius:50%}
+
+  /* الخط */
+  .type-rows{background:#fff;border:1px solid var(--mj-line);border-radius:16px;overflow:hidden}
+  .tr{display:grid;grid-template-columns:180px 1fr;gap:26px;padding:22px 26px;border-bottom:1px solid var(--mj-line);align-items:baseline}
+  .tr:last-child{border-bottom:0}
+  .spec{font-size:11.5px;line-height:1.9;color:var(--mj-text-faint)}
+  .spec b{display:block;font-size:12px;color:var(--mj-text-muted)}
+  .t-display{font-size:40px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
+  .t-h1{font-size:32px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  .t-h2{font-size:24px;font-weight:600;line-height:1.4}
+  .t-h3{font-size:20px;font-weight:600;line-height:1.45}
+  .t-body{font-size:15px;font-weight:400;line-height:1.75;max-width:60ch}
+  .t-caption{font-size:13px;color:var(--mj-text-muted);font-variant-numeric:tabular-nums}
+  .weights{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .weight{background:#fff;border:1px solid var(--mj-line);border-radius:14px;padding:16px;text-align:center}
+  .weight b{display:block;font-size:23px}
+  .weight small{font-size:11px;color:var(--mj-text-faint)}
+
+  /* المكونات */
+  .comp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .comp{background:#fff;border:1px solid var(--mj-line);border-radius:16px;padding:22px}
+  .comp h3{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--mj-text-muted)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.6;cursor:pointer;transition:background var(--mj-transition),border-color var(--mj-transition),color var(--mj-transition)}
+  .btn-primary{background:var(--mj-primary);color:#fff}
+  .btn-primary:hover{background:var(--mj-primary-hover)}
+  .btn-secondary{background:#fff;color:var(--mj-ink);border-color:var(--mj-line-strong)}
+  .btn-secondary:hover{border-color:var(--mj-slate-400)}
+  .btn-ghost{background:transparent;color:var(--mj-teal-700)}
+  .btn-ghost:hover{background:var(--mj-teal-50)}
+  .btn-danger{background:var(--mj-danger);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .fields{display:grid;gap:13px}
+  .field{display:grid;gap:6px}
+  .field label{font-size:12px;font-weight:600;color:var(--mj-text-muted)}
+  .input{height:42px;width:100%;border:1px solid var(--mj-line-strong);border-radius:10px;padding:0 13px;font-family:inherit;font-size:13.5px;color:var(--mj-text);background:#fff}
+  .input::placeholder{color:#9aa8ae}
+  .input:focus{outline:none;border-color:var(--mj-teal-500);box-shadow:var(--mj-focus-ring)}
+  .field .hint{font-size:11.5px;color:var(--mj-text-faint)}
+  .field.err .input{border-color:var(--mj-danger);box-shadow:var(--mj-danger-ring)}
+  .field.err .hint{color:var(--mj-danger)}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.6;white-space:nowrap}
+  .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+  .b-new{background:var(--mj-info-bg);color:var(--mj-info)}
+  .b-confirmed{background:var(--mj-teal-100);color:var(--mj-teal-700)}
+  .b-preparing{background:var(--mj-warning-bg);color:var(--mj-warning)}
+  .b-ready{background:var(--mj-violet-bg);color:var(--mj-violet)}
+  .b-shipped{background:#e8eef1;color:var(--mj-navy-800)}
+  .b-delivered{background:var(--mj-success-bg);color:var(--mj-success)}
+  .b-cancelled{background:var(--mj-neutral-bg);color:var(--mj-neutral-text)}
+  .b-returned{background:var(--mj-danger-bg);color:var(--mj-danger)}
+  .kpis-demo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{background:#fff;border:1px solid var(--mj-line);border-radius:13px;padding:13px 15px}
+  .kpi .k-label{font-size:11.5px;color:var(--mj-text-muted)}
+  .kpi .k-value{font-size:23px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.4}
+  .kpi .k-delta{font-size:11px;margin-top:2px}
+  .kpi .k-delta.up{color:var(--mj-success)}
+  .kpi .k-delta.warn{color:var(--mj-warning)}
+  .toast{display:flex;align-items:flex-start;gap:10px;background:var(--mj-success-bg);border:1px solid #b9e3ce;border-radius:12px;padding:12px 14px;color:#116b4a;font-size:12.5px}
+  .toast .ic{width:16px;height:16px;margin-top:2px}
+  .toast b{display:block;font-size:12.5px}
+  .toast span{display:block;font-size:11.5px;opacity:.85}
+  .toast .x{margin-inline-start:auto;color:#4d8f74;font-size:15px;line-height:1}
+  .empty{border:1.5px dashed var(--mj-line-strong);background:var(--mj-sand-50);border-radius:14px;padding:26px 18px;text-align:center;display:grid;gap:5px;justify-items:center}
+  .empty .ic{width:26px;height:26px;color:var(--mj-slate-400)}
+  .empty b{font-size:13px}
+  .empty span{font-size:11.5px;color:var(--mj-text-faint);max-width:32ch}
+
+  /* الواجهة */
+  .dash{display:grid;grid-template-columns:248px 1fr;min-height:700px;background:#fff;border:1px solid var(--mj-line);border-radius:22px;overflow:hidden;box-shadow:var(--mj-shadow-md)}
+  .sidebar{background:var(--mj-sidebar);color:var(--mj-sidebar-text);padding:18px 14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .side-logo{display:flex;align-items:center;gap:9px;padding:0 6px}
+  .side-logo b{color:#fff;font-size:18px;letter-spacing:-.01em}
+  .store-switch{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:8px 10px;font-size:12px}
+  .store-badge{width:22px;height:22px;border-radius:7px;background:rgba(18,179,160,.18);color:#8fe9dc;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+  .store-switch .chev{margin-inline-start:auto;width:14px;height:14px;color:#7f979f}
+  .nav{display:grid;gap:2px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:12.5px;text-decoration:none;color:var(--mj-sidebar-text);border:1px solid transparent;transition:background var(--mj-transition),color var(--mj-transition)}
+  .nav a:hover{background:rgba(255,255,255,.05);color:#fff}
+  .nav a.active{background:rgba(18,179,160,.15);border-color:rgba(63,201,184,.18);color:#8fe9dc;font-weight:600}
+  .nav .ic{width:15px;height:15px;opacity:.9}
+  .nav .count{margin-inline-start:auto;background:var(--mj-teal-600);color:#fff;font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:999px}
+  .side-card{margin-top:auto;background:linear-gradient(160deg,#123b47,#0d2a35);border:1px solid rgba(63,201,184,.24);border-radius:13px;padding:13px 14px}
+  .side-card b{display:block;color:#fff;font-size:12.5px}
+  .side-card small{display:block;color:#9fc3c9;font-size:10.5px;margin-top:1px}
+  .side-card .btn{margin-top:9px;width:100%;padding:6px 10px;font-size:11px;background:rgba(18,179,160,.16);border-color:rgba(63,201,184,.35);color:#a9efe4}
+  .side-user{display:flex;align-items:center;gap:9px;padding:10px 6px 0;border-top:1px solid rgba(255,255,255,.09)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--mj-teal-600);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+  .side-user b{display:block;color:#fff;font-size:11.5px;line-height:1.5}
+  .side-user small{display:block;color:#7f979f;font-size:10px;line-height:1.5}
+  .dash-main{padding:20px 22px;background:var(--mj-bg);min-width:0}
+  .dash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
+  .dash-top h3{margin:0;font-size:20px;letter-spacing:-.01em}
+  .dash-top p{margin:2px 0 0;font-size:11.5px;color:var(--mj-text-muted)}
+  .dash-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{width:33px;height:33px;border-radius:9px;border:1px solid var(--mj-line-strong);background:#fff;color:var(--mj-text-muted);display:grid;place-items:center;position:relative;cursor:pointer}
+  .icon-btn .ic{width:15px;height:15px}
+  .icon-btn .dot{position:absolute;top:8px;inset-inline-start:9px;width:6px;height:6px;border-radius:50%;background:var(--mj-danger);border:1.5px solid #fff}
+  .btn-sm{padding:6px 12px;font-size:11.5px;border-radius:9px}
+  .btn-sm .ic{width:14px;height:14px}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--mj-line);border-radius:9px;padding:3px;gap:2px;margin-bottom:13px}
+  .seg span{font-size:11px;padding:4px 11px;border-radius:7px;color:var(--mj-text-muted)}
+  .seg .on{background:var(--mj-ink);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .mid{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;margin-top:10px}
+  .panel{background:#fff;border:1px solid var(--mj-line);border-radius:13px;padding:14px;min-width:0}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .panel-head b{font-size:12px}
+  .panel-head small{font-size:10px;color:var(--mj-text-faint)}
+  .chart{display:flex;align-items:flex-end;gap:9px;height:142px;padding-top:8px}
+  .bar-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+  .bar{width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:#cfeae4}
+  .bar.on{background:var(--mj-teal-600)}
+  .bar-col small{font-size:9px;color:var(--mj-text-faint);white-space:nowrap}
+  .mini-list{display:grid;gap:2px}
+  .mini-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--mj-line)}
+  .mini-row:last-child{border-bottom:0}
+  .thumb{width:28px;height:28px;border-radius:8px;flex:none}
+  .thumb.t1{background:#eae4d8}
+  .thumb.t2{background:var(--mj-teal-100)}
+  .thumb.t3{background:var(--mj-info-bg)}
+  .mini-row b{display:block;font-size:11px;line-height:1.5;font-weight:600}
+  .mini-row small{display:block;font-size:9px;color:var(--mj-text-faint);line-height:1.5}
+  .mini-row .badge{margin-inline-start:auto;font-size:9.5px;padding:2px 8px}
+  .tbl-wrap{overflow:auto;margin-top:10px;border:1px solid var(--mj-line);border-radius:13px;background:#fff}
+  .tbl{width:100%;min-width:560px;border-collapse:collapse;font-size:11px}
+  .tbl th{text-align:right;padding:9px 12px;background:var(--mj-sand-50);color:var(--mj-text-faint);font-size:10px;font-weight:600;white-space:nowrap}
+  .tbl td{padding:9px 12px;border-top:1px solid var(--mj-line);white-space:nowrap}
+  .tbl .num{font-variant-numeric:tabular-nums;color:var(--mj-text-muted)}
+  .tbl .badge{font-size:9.5px;padding:2px 8px}
+
+  /* النبرة */
+  .voice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .voice{background:#fff;border:1px solid var(--mj-line);border-radius:16px;padding:20px 22px}
+  .voice .tag{display:inline-flex;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:9px}
+  .voice .tag.ok{background:var(--mj-success-bg);color:var(--mj-success)}
+  .voice .tag.err{background:var(--mj-danger-bg);color:var(--mj-danger)}
+  .voice .tag.empty{background:var(--mj-info-bg);color:var(--mj-info)}
+  .voice .tag.confirm{background:var(--mj-warning-bg);color:var(--mj-warning)}
+  .voice p{margin:0;font-size:13.5px;line-height:1.9}
+  .voice small{display:block;margin-top:6px;font-size:11px;color:var(--mj-text-faint)}
+  .voice-rules{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .voice-rules li{font-size:11.5px;color:var(--mj-text-muted);background:#fff;border:1px solid var(--mj-line);border-radius:999px;padding:5px 12px}
+
+  /* التذييل */
+  .foot{margin:70px 0 40px;padding-top:22px;border-top:1px solid var(--mj-line);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mj-text-faint)}
+  .foot code{font-size:11px;color:var(--mj-text-muted);background:#fff;border:1px solid var(--mj-line);padding:2px 7px;border-radius:6px;direction:ltr;display:inline-block;margin:2px 0}
+
+  @media (max-width: 1000px){
+    .hero{padding:38px 34px}
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .swatches{grid-template-columns:repeat(3,1fr)}
+    .logo-grid,.comp-grid,.rules-grid,.voice-grid{grid-template-columns:1fr}
+    .dash{grid-template-columns:1fr;min-height:0}
+    .nav{grid-template-columns:repeat(2,1fr)}
+    .side-card{margin-top:8px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .mid{grid-template-columns:1fr}
+  }
+  @media (max-width: 640px){
+    .wrap{padding:0 16px}
+    .links{display:none}
+    .hero{padding:28px 20px;border-radius:22px}
+    .hero h1{font-size:31px}
+    .glass{padding:26px 18px}
+    .swatches{grid-template-columns:repeat(2,1fr)}
+    .kpis,.kpis-demo{grid-template-columns:1fr}
+    .tr{grid-template-columns:1fr;gap:8px;padding:18px}
+    .weights{grid-template-columns:repeat(2,1fr)}
+    .dash-main{padding:16px}
+    .dash-top{flex-direction:column}
+    .nav{grid-template-columns:1fr}
+    .lockup b{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<!-- أيقونات -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.3L12 13l8.7-4.7"/><path d="M12 22V13"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand-mini" href="#top">
+      <img src="matjarak-symbol.svg" width="30" height="30" alt="">
+      <b>متجرَك</b>
+      <span class="ver">الهوية البصرية · v1.0</span>
+    </a>
+    <nav class="links">
+      <a href="#logo">الشعار</a>
+      <a href="#color">الألوان</a>
+      <a href="#type">الخط</a>
+      <a href="#components">المكونات</a>
+      <a href="#app">الواجهة</a>
+      <a href="#voice">النبرة</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- الغلاف -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">هوية عربية أولاً · وضع فاتح مع شريط كحلي</p>
+        <h1>متجرك كله… <span>بمكان واحد</span></h1>
+        <p class="hero-sub">
+          هوية متجرَك: كحلي هادئ للثقة والهيكل، وتركوازي حيوي للأفعال والتمييز،
+          وخط واحد واضح. مبنية لواجهات بيانات كثيفة تعمل يومياً من أول نظرة.
+        </p>
+        <div class="chips">
+          <span class="chip">SaaS</span>
+          <span class="chip">متعدد المتاجر</span>
+          <span class="chip">RTL أولاً</span>
+          <span class="chip">PWA</span>
+        </div>
+      </div>
+      <div class="glass">
+        <img src="matjarak-symbol-white.svg" width="112" height="112" alt="رمز متجرَك">
+        <b>متجرَك</b>
+        <small>MATJARAK</small>
+        <div class="dots">
+          <i style="background:#0B7F72"></i>
+          <i style="background:#12B3A0"></i>
+          <i style="background:#F8F6F1"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الشعار -->
+  <section class="section" id="logo">
+    <span class="eyebrow">الشعار</span>
+    <h2>رمز مظلة… وحرف M</h2>
+    <p class="lead">
+      رمز هندسي بخطوط مستديرة يمثّل M ويلمّح لمظلة متجر، مع نقطة تركوازية ثابتة
+      كعلامة مميزة. يقف بجانبه الاسم العربي «متجرَك» بخط IBM Plex Sans Arabic Bold.
+    </p>
+
+    <div class="logo-grid">
+      <figure class="variant">
+        <div class="stage light">
+          <div class="lockup">
+            <img src="matjarak-symbol.svg" width="46" height="46" alt="">
+            <b>متجرَك</b>
+          </div>
+        </div>
+        <figcaption class="cap"><span>القفل الأساسي — عربي</span><code>ON LIGHT</code></figcaption>
+      </figure>
+
+      <figure class="variant">
+        <div class="stage dark">
+          <div class="lockup on-dark">
+            <img src="matjarak-symbol-white.svg" width="46" height="46" alt="">
+            <b>متجرَك</b>
+          </div>
+        </div>
+        <figcaption class="cap"><span>النسخة على الخلفية الكحلية</span><code>ON DARK</code></figcaption>
+      </figure>
+
+      <figure class="variant">
+        <div class="stage light">
+          <div class="mono-row">
+            <img src="matjarak-symbol.svg" width="68" height="68" alt="">
+            <img src="matjarak-app-icon.svg" width="68" height="68" alt="">
+            <div class="sizes">
+              <img src="matjarak-app-icon.svg" width="34" height="34" alt="">
+              <img src="matjarak-app-icon.svg" width="22" height="22" alt="">
+            </div>
+          </div>
+        </div>
+        <figcaption class="cap"><span>الرمز وأيقونة التطبيق</span><code>68 / 34 / 22</code></figcaption>
+      </figure>
+
+      <figure class="variant">
+        <div class="stage sand">
+          <svg viewBox="0 0 96 96" width="68" height="68" aria-hidden="true">
+            <path d="M22 78V34L48 60L74 34V78" fill="none" stroke="#0C2431" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="48" cy="17" r="6" fill="#0C2431"/>
+          </svg>
+        </div>
+        <figcaption class="cap"><span>أحادي اللون</span><code>MONO</code></figcaption>
+      </figure>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule">
+        <h3>مساحة الحماية</h3>
+        <p>اترك حول الشعار مساحة لا تقل عن نصف ارتفاع الرمز، ولا تضع أي نص أو إطار داخلها.</p>
+      </div>
+      <div class="rule">
+        <h3>الحد الأدنى</h3>
+        <ul>
+          <li>الرمز: 20px</li>
+          <li>القفل مع الاسم: 96px عرضاً</li>
+          <li>أيقونة التطبيق: 24px</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>ممنوع</h3>
+        <ul class="no">
+          <li>تمطيط الشعار أو تدويره</li>
+          <li>فصل النقطة عن الرمز</li>
+          <li>إضافة ظل أو تدرّج</li>
+          <li>وضعه على خلفية قريبة من لونه</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- الألوان -->
+  <section class="section" id="color">
+    <span class="eyebrow">الألوان</span>
+    <h2>كحلي للثقة، تركوازي للحركة</h2>
+    <p class="lead">
+      الكحلي يحمل الهيكل والتنقل والعناوين، والتركوازي يحمل الأزرار والتمييز والتركيز.
+      الخلفيات دافئة قليلاً لتخفيف الشاشات الطويلة، والأسطح البيضاء ترفع وضوح الجداول.
+    </p>
+
+    <div class="swatches">
+      <div class="sw"><div class="sw-color" style="background:#0A2029"></div><div class="sw-meta"><b>Navy 900</b><code>#0A2029</code><small>الشريط الجانبي والأسطح الغامقة</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#10303D"></div><div class="sw-meta"><b>Navy 800</b><code>#10303D</code><small>أسطح ثانوية غامقة</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#0C2431"></div><div class="sw-meta"><b>Ink</b><code>#0C2431</code><small>العناوين والنصوص الأساسية</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#0B7F72"></div><div class="sw-meta"><b>Teal 600</b><code>#0B7F72</code><small>أزرار الإجراء الأساسي</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#12B3A0"></div><div class="sw-meta"><b>Teal 500</b><code>#12B3A0</code><small>التمييز والتركيز والرسوم</small></div></div>
+
+      <div class="sw"><div class="sw-color" style="background:#D8F3EE"></div><div class="sw-meta"><b>Teal 100</b><code>#D8F3EE</code><small>خلفيات ناعمة وشارات</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#F8F6F1;border-bottom:1px solid #E6E2D9"></div><div class="sw-meta"><b>Sand 50</b><code>#F8F6F1</code><small>خلفية الصفحات</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#F1EEE6"></div><div class="sw-meta"><b>Sand 100</b><code>#F1EEE6</code><small>أسطح ثانوية دافئة</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#4C5F69"></div><div class="sw-meta"><b>Slate 600</b><code>#4C5F69</code><small>نصوص ثانوية ووصف</small></div></div>
+      <div class="sw"><div class="sw-color" style="background:#E6E2D9"></div><div class="sw-meta"><b>Line</b><code>#E6E2D9</code><small>الحدود والفواصل</small></div></div>
+    </div>
+
+    <div class="sem-row">
+      <span class="sem"><i style="background:#17835A"></i>نجاح #17835A</span>
+      <span class="sem"><i style="background:#A66A0B"></i>تحذير #A66A0B</span>
+      <span class="sem"><i style="background:#B33A2B"></i>خطأ #B33A2B</span>
+      <span class="sem"><i style="background:#2B6CB0"></i>معلومات #2B6CB0</span>
+      <span class="sem"><i style="background:#6B5BD2"></i>بنفسجي #6B5BD2</span>
+    </div>
+  </section>
+
+  <!-- الخط -->
+  <section class="section" id="type">
+    <span class="eyebrow">الخط</span>
+    <h2>IBM Plex Sans Arabic</h2>
+    <p class="lead">
+      خط واحد لكل شيء: عربي ولاتيني وأرقام جدولية. أوزان من 300 إلى 700، ومقاسات
+      واضحة تعطي الأرقام والعناوين نفس المكانة. ارتفاع السطر مريح للقراءة الطويلة.
+    </p>
+
+    <div class="type-rows">
+      <div class="tr">
+        <div class="spec"><b>Display</b>40px · 700 · -2%</div>
+        <div class="t-display">كل متجرك… بمكان واحد</div>
+      </div>
+      <div class="tr">
+        <div class="spec"><b>H1</b>32px · 700</div>
+        <div class="t-h1">لوحة التحكم</div>
+      </div>
+      <div class="tr">
+        <div class="spec"><b>H2</b>24px · 600</div>
+        <div class="t-h2">الطلبات الجديدة</div>
+      </div>
+      <div class="tr">
+        <div class="spec"><b>H3</b>20px · 600</div>
+        <div class="t-h3">ملخص المبيعات</div>
+      </div>
+      <div class="tr">
+        <div class="spec"><b>Body</b>15px · 400 · 1.75</div>
+        <div class="t-body">سجّل الطلب، وخلي المخزون ينخصم تلقائياً. كل حركة محفوظة، وكل تعديل له أثر واضح في سجل المتجر.</div>
+      </div>
+      <div class="tr">
+        <div class="spec"><b>Caption</b>13px · 400 · أرقام جدولية</div>
+        <div class="t-caption">آخر تحديث قبل دقيقتين · 1,240.00 $ · 18 طلباً</div>
+      </div>
+    </div>
+
+    <div class="weights">
+      <div class="weight"><b style="font-weight:400">أبجد هوز 123</b><small>Weight 400</small></div>
+      <div class="weight"><b style="font-weight:500">أبجد هوز 123</b><small>Weight 500</small></div>
+      <div class="weight"><b style="font-weight:600">أبجد هوز 123</b><small>Weight 600</small></div>
+      <div class="weight"><b style="font-weight:700">أبجد هوز 123</b><small>Weight 700</small></div>
+    </div>
+  </section>
+
+  <!-- المكونات -->
+  <section class="section" id="components">
+    <span class="eyebrow">المكونات</span>
+    <h2>عناصر الواجهة الأساسية</h2>
+    <p class="lead">
+      حالات واضحة ومقاسات مريحة للمس. التركيز دائماً ظاهر، والحالات الدلالية محجوزة
+      لمعانيها فقط: أخضر للنجاح، أصفر للتحذير، أحمر للخطأ.
+    </p>
+
+    <div class="comp-grid">
+      <div class="comp">
+        <h3>الأزرار</h3>
+        <div class="btn-row">
+          <button class="btn btn-primary"><svg class="ic"><use href="#i-plus"/></svg>حفظ الطلب</button>
+          <button class="btn btn-secondary">تصدير CSV</button>
+          <button class="btn btn-ghost">عرض الكل</button>
+          <button class="btn btn-danger">إلغاء الطلب</button>
+          <button class="btn btn-primary" disabled>قيد الحفظ…</button>
+        </div>
+      </div>
+
+      <div class="comp">
+        <h3>حقول الإدخال</h3>
+        <div class="fields">
+          <div class="field">
+            <label for="f1">اسم المنتج</label>
+            <input class="input" id="f1" value="حقيبة جلد — أسود">
+            <span class="hint">سيظهر الاسم في المتجر والفواتير.</span>
+          </div>
+          <div class="field err">
+            <label for="f2">رقم الهاتف</label>
+            <input class="input" id="f2" value="079">
+            <span class="hint">أدخل رقماً صحيحاً بصيغة موحّدة.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp">
+        <h3>حالات الطلب</h3>
+        <div class="badges">
+          <span class="badge b-new">جديد</span>
+          <span class="badge b-confirmed">مؤكد</span>
+          <span class="badge b-preparing">قيد التجهيز</span>
+          <span class="badge b-ready">جاهز</span>
+          <span class="badge b-shipped">تم الشحن</span>
+          <span class="badge b-delivered">تم التسليم</span>
+          <span class="badge b-cancelled">ملغي</span>
+          <span class="badge b-returned">مرتجع</span>
+        </div>
+      </div>
+
+      <div class="comp">
+        <h3>بطاقات المؤشر</h3>
+        <div class="kpis-demo">
+          <div class="kpi"><div class="k-label">مبيعات اليوم</div><div class="k-value">1,240 $</div><div class="k-delta up">+12% عن أمس</div></div>
+          <div class="kpi"><div class="k-label">طلبات جديدة</div><div class="k-value">18</div><div class="k-delta warn">يحتاج متابعة</div></div>
+        </div>
+      </div>
+
+      <div class="comp">
+        <h3>إشعار نجاح</h3>
+        <div class="toast" role="status">
+          <svg class="ic"><use href="#i-check"/></svg>
+          <div><b>تم حفظ الطلب وخصم المخزون.</b><span>سُجّلت حركة المخزون باسمك.</span></div>
+          <span class="x">×</span>
+        </div>
+      </div>
+
+      <div class="comp">
+        <h3>حالة فراغ</h3>
+        <div class="empty">
+          <svg class="ic"><use href="#i-box"/></svg>
+          <b>ما في منتجات بعد</b>
+          <span>أضف أول منتج وابدأ البيع. تقدر تستورد من CSV كمان.</span>
+          <button class="btn btn-primary btn-sm"><svg class="ic"><use href="#i-plus"/></svg>إضافة منتج</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الواجهة -->
+  <section class="section" id="app">
+    <span class="eyebrow">الواجهة</span>
+    <h2>المحتوى فاتح، والتنقل كحلي</h2>
+    <p class="lead">
+      الشريط الجانبي كحلي غامق يمنح تميزاً فورياً ويحدد مكان التنقل، بينما يبقى
+      المحتوى فاتحاً مريحاً للجداول والتقارير. الشريط على اليمين لأن الواجهة RTL أولاً.
+    </p>
+
+    <div class="dash">
+      <aside class="sidebar">
+        <div class="side-logo">
+          <img src="matjarak-symbol-white.svg" width="26" height="26" alt="">
+          <b>متجرَك</b>
+        </div>
+
+        <div class="store-switch">
+          <span class="store-badge">ن</span>
+          <span>متجر النور</span>
+          <svg class="ic chev"><use href="#i-chev"/></svg>
+        </div>
+
+        <nav class="nav">
+          <a class="active" href="#app"><svg class="ic"><use href="#i-grid"/></svg>لوحة التحكم</a>
+          <a href="#app"><svg class="ic"><use href="#i-box"/></svg>المنتجات</a>
+          <a href="#app"><svg class="ic"><use href="#i-layers"/></svg>المخزون</a>
+          <a href="#app"><svg class="ic"><use href="#i-bag"/></svg>الطلبات<span class="count">8</span></a>
+          <a href="#app"><svg class="ic"><use href="#i-users"/></svg>العملاء</a>
+          <a href="#app"><svg class="ic"><use href="#i-file"/></svg>الفواتير</a>
+          <a href="#app"><svg class="ic"><use href="#i-wallet"/></svg>المصروفات</a>
+          <a href="#app"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
+          <a href="#app"><svg class="ic"><use href="#i-users"/></svg>الموظفون</a>
+          <a href="#app"><svg class="ic"><use href="#i-sliders"/></svg>الإعدادات</a>
+        </nav>
+
+        <div class="side-card">
+          <b>خطة Pro</b>
+          <small>تجديد بعد 12 يوم</small>
+          <button class="btn">إدارة الاشتراك</button>
+        </div>
+
+        <div class="side-user">
+          <span class="avatar">ن</span>
+          <div><b>نور الدين</b><small>مالك المتجر</small></div>
+        </div>
+      </aside>
+
+      <div class="dash-main">
+        <div class="dash-top">
+          <div>
+            <h3>لوحة التحكم</h3>
+            <p>نظرة سريعة على أداء متجرك اليوم.</p>
+          </div>
+          <div class="dash-actions">
+            <button class="btn btn-primary btn-sm"><svg class="ic"><use href="#i-plus"/></svg>طلب جديد</button>
+            <span class="icon-btn"><svg class="ic"><use href="#i-search"/></svg></span>
+            <span class="icon-btn"><svg class="ic"><use href="#i-bell"/></svg><i class="dot"></i></span>
+          </div>
+        </div>
+
+        <div class="seg">
+          <span class="on">اليوم</span><span>الأسبوع</span><span>الشهر</span><span>السنة</span>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="k-label">مبيعات اليوم</div><div class="k-value">1,240 $</div><div class="k-delta up">+12% عن أمس</div></div>
+          <div class="kpi"><div class="k-label">طلبات جديدة</div><div class="k-value">18</div><div class="k-delta up">+4 اليوم</div></div>
+          <div class="kpi"><div class="k-label">مخزون منخفض</div><div class="k-value">7</div><div class="k-delta warn">يحتاج متابعة</div></div>
+          <div class="kpi"><div class="k-label">صافي ربح تقديري</div><div class="k-value">310 $</div><div class="k-delta up">+8% هذا الشهر</div></div>
+        </div>
+
+        <div class="mid">
+          <div class="panel">
+            <div class="panel-head"><b>مبيعات آخر 7 أيام</b><small>بالدولار</small></div>
+            <div class="chart">
+              <div class="bar-col"><div class="bar" style="height:38%"></div><small>السبت</small></div>
+              <div class="bar-col"><div class="bar" style="height:54%"></div><small>الأحد</small></div>
+              <div class="bar-col"><div class="bar" style="height:44%"></div><small>الاثنين</small></div>
+              <div class="bar-col"><div class="bar" style="height:66%"></div><small>الثلاثاء</small></div>
+              <div class="bar-col"><div class="bar" style="height:58%"></div><small>الأربعاء</small></div>
+              <div class="bar-col"><div class="bar on" style="height:86%"></div><small>الخميس</small></div>
+              <div class="bar-col"><div class="bar" style="height:64%"></div><small>الجمعة</small></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><b>تنبيهات المخزون</b><small>3 منتجات</small></div>
+            <div class="mini-list">
+              <div class="mini-row"><span class="thumb t1"></span><div><b>حقيبة جلد — أسود</b><small>BAG-BLK-01</small></div><span class="badge b-returned">2 فقط</span></div>
+              <div class="mini-row"><span class="thumb t2"></span><div><b>عطر عود 50 مل</b><small>PRF-OUD-50</small></div><span class="badge b-preparing">3 فقط</span></div>
+              <div class="mini-row"><span class="thumb t3"></span><div><b>شاحن سريع 20W</b><small>CHR-20W-WH</small></div><span class="badge b-preparing">5 فقط</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>رقم الطلب</th><th>العميل</th><th>المصدر</th><th>المبلغ</th><th>الحالة</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">#1042</td><td>لينا حداد</td><td>إنستغرام</td><td class="num">86 $</td><td><span class="badge b-new">جديد</span></td></tr>
+              <tr><td class="num">#1041</td><td>عمر خالد</td><td>واتساب</td><td class="num">145 $</td><td><span class="badge b-preparing">قيد التجهيز</span></td></tr>
+              <tr><td class="num">#1040</td><td>سارة منصور</td><td>الموقع</td><td class="num">52 $</td><td><span class="badge b-delivered">تم التسليم</span></td></tr>
+              <tr><td class="num">#1039</td><td>محمود عيسى</td><td>زيارة</td><td class="num">210 $</td><td><span class="badge b-cancelled">ملغي</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- النبرة -->
+  <section class="section" id="voice">
+    <span class="eyebrow">النبرة</span>
+    <h2>واضحة، قصيرة، بلا مبالغة</h2>
+    <p class="lead">
+      النصوص داخل النظام تشرح ما صار وما الخطوة التالية. لا وعود تسويقية داخل اللوحة،
+      ولا جمل طويلة، والأرقام دائماً بصيغة واضحة.
+    </p>
+
+    <div class="voice-grid">
+      <div class="voice">
+        <span class="tag ok">نجاح</span>
+        <p>تم حفظ الطلب وخصم المخزون.</p>
+        <small>نقول ماذا حدث فقط.</small>
+      </div>
+      <div class="voice">
+        <span class="tag err">خطأ</span>
+        <p>صار في مشكلة بالحفظ. جرّب مرة ثانية.</p>
+        <small>بلا تفاصيل تقنية ولا إلقاء لوم.</small>
+      </div>
+      <div class="voice">
+        <span class="tag empty">فراغ</span>
+        <p>ما في منتجات بعد. أضف أول منتج وابدأ البيع.</p>
+        <small>نمنح الخطوة التالية مباشرة.</small>
+      </div>
+      <div class="voice">
+        <span class="tag confirm">تأكيد</span>
+        <p>متأكد بدك تلغي الطلب؟ رح يرجع المخزون تلقائياً.</p>
+        <small>نوضح النتيجة قبل الإجراء الحسّاس.</small>
+      </div>
+    </div>
+
+    <ul class="voice-rules">
+      <li>جمل قصيرة</li>
+      <li>فعل مباشر</li>
+      <li>أرقام بصيغة موحّدة</li>
+      <li>لا شهادات أو وعود داخل النظام</li>
+      <li>الاسم دائماً «متجرَك»</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <div>
+    <div>ملفات الهوية: <code>matjarak-symbol.svg</code> <code>matjarak-symbol-white.svg</code> <code>matjarak-app-icon.svg</code> <code>tokens.css</code> <code>brand-board.html</code></div>
+    <div style="margin-top:6px">القفل النهائي للنص المطبوع يُصدَّر كمسارات في محرر متجهات لاحقاً.</div>
+  </div>
+  <div>متجرَك · الهوية البصرية v1.0 · IBM Plex Sans Arabic</div>
+</footer>
+
+</body>
+</html>

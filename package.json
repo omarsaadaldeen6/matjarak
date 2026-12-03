@@ -1,0 +1,29 @@
+{
+  "name": "matjarak",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.18.3",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "pnpm --filter @matjarak/shared build && pnpm --filter @matjarak/api build && pnpm --filter @matjarak/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @matjarak/api test",
+    "dev": "pnpm --filter @matjarak/shared build && pnpm --parallel --filter @matjarak/api --filter @matjarak/web dev",
+    "db:start": "pnpm --filter @matjarak/api db:start",
+    "db:setup": "pnpm --filter @matjarak/api db:setup",
+    "db:reset": "pnpm --filter @matjarak/api db:reset"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "@swc/core",
+      "esbuild",
+      "sharp",
+      "unrs-resolver"
+    ]
+  }
+}

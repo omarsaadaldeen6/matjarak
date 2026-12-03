@@ -1,0 +1,124 @@
+/* ============================================================
+   متجرَك | Matjarak — Brand tokens v1.0
+   الوضع الأساسي: محتوى فاتح + شريط جانبي كحلي غامق
+   ============================================================ */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap");
+
+:root {
+  /* ---------- الخط ---------- */
+  --mj-font: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, -apple-system,
+    "Segoe UI", Tahoma, sans-serif;
+
+  /* ---------- الكحلي (الهيكل والثقة) ---------- */
+  --mj-navy-950: #06161f;
+  --mj-navy-900: #0a2029;
+  --mj-navy-800: #10303d;
+  --mj-navy-700: #17414f;
+  --mj-ink: #0c2431;
+  --mj-ink-soft: #2c4450;
+
+  /* ---------- الرمادي (النصوص الثانوية) ---------- */
+  --mj-slate-600: #4c5f69;
+  --mj-slate-500: #6b7c85;
+  --mj-slate-400: #93a1a9;
+
+  /* ---------- الأسطح الدافئة ---------- */
+  --mj-sand-50: #f8f6f1;
+  --mj-sand-100: #f1eee6;
+  --mj-line: #e6e2d9;
+  --mj-line-strong: #d5d0c4;
+  --mj-white: #ffffff;
+
+  /* ---------- التركوازي (الحركة والتمييز) ---------- */
+  --mj-teal-700: #086a5f;
+  --mj-teal-600: #0b7f72;
+  --mj-teal-500: #12b3a0;
+  --mj-teal-400: #3fc9b8;
+  --mj-teal-100: #d8f3ee;
+  --mj-teal-50: #edfaf7;
+
+  /* ---------- الدلالات ---------- */
+  --mj-success: #17835a;
+  --mj-success-bg: #e4f4ec;
+  --mj-warning: #a66a0b;
+  --mj-warning-bg: #fbf1dc;
+  --mj-danger: #b33a2b;
+  --mj-danger-bg: #fbeae6;
+  --mj-info: #2b6cb0;
+  --mj-info-bg: #e7f0fa;
+  --mj-violet: #6b5bd2;
+  --mj-violet-bg: #eeecfb;
+  --mj-neutral-bg: #eef1f2;
+  --mj-neutral-text: #5a6a71;
+
+  /* ---------- أدوار الواجهة ---------- */
+  --mj-bg: var(--mj-sand-50);
+  --mj-surface: var(--mj-white);
+  --mj-surface-2: var(--mj-sand-100);
+  --mj-sidebar: var(--mj-navy-900);
+  --mj-sidebar-text: #c9d6da;
+  --mj-sidebar-muted: #7f979f;
+
+  --mj-text: var(--mj-ink);
+  --mj-text-muted: var(--mj-slate-600);
+  --mj-text-faint: var(--mj-slate-500);
+  --mj-border: var(--mj-line);
+
+  --mj-primary: var(--mj-teal-600);
+  --mj-primary-hover: var(--mj-teal-700);
+  --mj-primary-soft: var(--mj-teal-50);
+  --mj-accent: var(--mj-teal-500);
+  --mj-focus-ring: 0 0 0 3px rgba(18, 179, 160, 0.3);
+  --mj-danger-ring: 0 0 0 3px rgba(179, 58, 43, 0.22);
+
+  /* ---------- الاستدارة ---------- */
+  --mj-radius-xs: 8px;
+  --mj-radius-sm: 10px;
+  --mj-radius: 14px;
+  --mj-radius-lg: 20px;
+  --mj-radius-xl: 28px;
+  --mj-radius-pill: 999px;
+
+  /* ---------- الظلال ---------- */
+  --mj-shadow-xs: 0 1px 2px rgba(12, 36, 49, 0.05);
+  --mj-shadow-sm: 0 1px 2px rgba(12, 36, 49, 0.04),
+    0 6px 18px rgba(12, 36, 49, 0.05);
+  --mj-shadow-md: 0 2px 4px rgba(12, 36, 49, 0.04),
+    0 16px 40px rgba(12, 36, 49, 0.08);
+
+  /* ---------- المسافات (أساس 4px) ---------- */
+  --mj-space-1: 4px;
+  --mj-space-2: 8px;
+  --mj-space-3: 12px;
+  --mj-space-4: 16px;
+  --mj-space-5: 20px;
+  --mj-space-6: 24px;
+  --mj-space-7: 28px;
+  --mj-space-8: 32px;
+  --mj-space-10: 40px;
+  --mj-space-12: 48px;
+  --mj-space-16: 64px;
+
+  /* ---------- المقاسات الطباعية ---------- */
+  --mj-size-display: 40px;
+  --mj-leading-display: 1.25;
+  --mj-size-h1: 32px;
+  --mj-leading-h1: 1.35;
+  --mj-size-h2: 24px;
+  --mj-leading-h2: 1.4;
+  --mj-size-h3: 20px;
+  --mj-leading-h3: 1.45;
+  --mj-size-body: 15px;
+  --mj-leading-body: 1.75;
+  --mj-size-caption: 13px;
+  --mj-leading-caption: 1.6;
+  --mj-tracking-display: -0.02em;
+  --mj-tracking-heading: -0.01em;
+
+  --mj-transition: 160ms ease;
+}
+
+/* أرقام جدولية للجداول والفواتير والمؤشرات */
+.mj-num {
+  font-variant-numeric: tabular-nums;
+}

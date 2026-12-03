@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="أيقونة تطبيق متجرَك">
+  <rect width="512" height="512" rx="116" fill="#0A2029"/>
+  <g transform="translate(93.3 93.3) scale(3.39)">
+    <path d="M22 78V34L48 60L74 34V78" fill="none" stroke="#12B3A0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="48" cy="17" r="6" fill="#F5F1E8"/>
+  </g>
+</svg>
