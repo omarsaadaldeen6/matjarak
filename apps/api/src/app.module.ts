@@ -12,6 +12,7 @@ import { isProduction, isTest } from "./config/env";
 import { HealthController } from "./health.controller";
 import { PrismaModule } from "./prisma/prisma.module";
 import { RbacModule } from "./rbac/rbac.module";
+import { CategoriesModule } from "./categories/categories.module";
 import { StoresModule } from "./stores/stores.module";
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
@@ -51,6 +52,7 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
     RbacModule,
     AuthModule,
     StoresModule,
+    CategoriesModule,
     AdminModule,
   ],
   controllers: [HealthController],

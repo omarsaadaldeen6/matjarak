@@ -21,6 +21,12 @@ const ACTION_LABELS: Record<string, string> = {
   "invitation.accepted": "انضم إلى فريق المتجر",
   "member.updated": "حدّث صلاحيات موظف",
   "member.deactivated": "أوقف عضوية موظف",
+  "category.created": "أنشأ تصنيفاً",
+  "category.updated": "حدّث تصنيفاً",
+  "category.activated": "فعّل تصنيفاً",
+  "category.deactivated": "عطّل تصنيفاً",
+  "category.reordered": "غيّر ترتيب التصنيفات",
+  "category.deleted": "حذف تصنيفاً",
 };
 
 export default async function DashboardPage({

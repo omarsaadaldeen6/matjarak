@@ -23,6 +23,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/dashboard", label: "لوحة التحكم", icon: "home" },
       { href: "/dashboard/orders", label: "الطلبات", icon: "bag", locked: true },
       { href: "/dashboard/products", label: "المنتجات", icon: "package", locked: true },
+      { href: "/dashboard/categories", label: "التصنيفات", icon: "grid" },
       { href: "/dashboard/inventory", label: "المخزون", icon: "layers", locked: true },
       { href: "/dashboard/customers", label: "العملاء", icon: "users", locked: true },
     ],
@@ -41,6 +42,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 
 const PAGE_TITLES: { match: string; title: string }[] = [
   { match: "/dashboard/team", title: "الفريق والصلاحيات" },
+  { match: "/dashboard/categories", title: "التصنيفات" },
   { match: "/dashboard/settings", title: "إعدادات المتجر" },
   { match: "/dashboard/profile", title: "ملفي الشخصي" },
   { match: "/dashboard", title: "لوحة التحكم" },

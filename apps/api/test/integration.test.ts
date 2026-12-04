@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module";
 import { MailService } from "../src/auth/mail.service";
 import { PrismaService } from "../src/prisma/prisma.service";
+import { TenantPrismaService } from "../src/prisma/tenant-prisma.service";
 
 interface CapturedMail {
   kind: "verification" | "reset" | "invitation";
@@ -346,6 +347,406 @@ describe("Matjarak API integration", () => {
     } finally {
       await client.end();
     }
+  });
+
+  it("manages hierarchical categories safely within a store", async () => {
+    const owner = await registerUser("category_owner");
+    const store = await createStore(owner.session.accessToken, "متجر التصنيفات");
+    const categoriesPath = `/api/v1/stores/${store.id}/categories`;
+
+    const invalid = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .send({ name: "   " });
+    expect(invalid.status).toBe(400);
+
+    const rootResponse = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "إلكترونيات" });
+    expect(rootResponse.status, JSON.stringify(rootResponse.body)).toBe(201);
+    const root = rootResponse.body as { id: string; name: string };
+
+    const secondRootResponse = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "ملابس" });
+    expect(secondRootResponse.status).toBe(201);
+    const secondRoot = secondRootResponse.body as { id: string };
+
+    const childResponse = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "هواتف", parentId: root.id });
+    expect(childResponse.status).toBe(201);
+    const child = childResponse.body as { id: string; parentId: string };
+    expect(child.parentId).toBe(root.id);
+
+    const otherOwner = await registerUser("category_other");
+    const otherStore = await createStore(otherOwner.session.accessToken, "متجر آخر");
+    const otherCategory = await api()
+      .post(`/api/v1/stores/${otherStore.id}/categories`)
+      .set(auth(otherOwner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "خاص" });
+    expect(otherCategory.status).toBe(201);
+
+    const crossStoreParent = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "غير مسموح", parentId: otherCategory.body.id });
+    expect(crossStoreParent.status).toBe(409);
+    expect(crossStoreParent.body.error.code).toBe("CATEGORY_PARENT_INVALID");
+
+    const cycle = await api()
+      .patch(`${categoriesPath}/${root.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ parentId: child.id });
+    expect(cycle.status).toBe(409);
+    expect(cycle.body.error.code).toBe("CATEGORY_PARENT_CYCLE");
+
+    const parentDisable = await api()
+      .patch(`${categoriesPath}/${root.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: false });
+    expect(parentDisable.status).toBe(409);
+    expect(parentDisable.body.error.code).toBe("CATEGORY_HAS_CHILDREN");
+
+    const deactivateChild = await api()
+      .patch(`${categoriesPath}/${child.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: false });
+    expect(deactivateChild.status).toBe(200);
+    expect(deactivateChild.body.isActive).toBe(false);
+
+    const deactivateParent = await api()
+      .patch(`${categoriesPath}/${root.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: false });
+    expect(deactivateParent.status).toBe(200);
+
+    const renameChildWithInactiveParent = await api()
+      .patch(`${categoriesPath}/${child.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "هواتف محمولة" });
+    expect(renameChildWithInactiveParent.status).toBe(200);
+    expect(renameChildWithInactiveParent.body.name).toBe("هواتف محمولة");
+
+    const activateChildFirst = await api()
+      .patch(`${categoriesPath}/${child.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: true });
+    expect(activateChildFirst.status).toBe(409);
+
+    const activateParent = await api()
+      .patch(`${categoriesPath}/${root.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: true });
+    expect(activateParent.status).toBe(200);
+    const activateChild = await api()
+      .patch(`${categoriesPath}/${child.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: true });
+    expect(activateChild.status).toBe(200);
+
+    const secondChildResponse = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "أجهزة لوحية", parentId: root.id });
+    expect(secondChildResponse.status).toBe(201);
+    const secondChild = secondChildResponse.body as { id: string };
+    const reorderChildren = await api()
+      .patch(`${categoriesPath}/reorder`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ parentId: root.id, categoryIds: [secondChild.id, child.id] });
+    expect(reorderChildren.status).toBe(200);
+    const orderedChildren = reorderChildren.body
+      .filter((category: { parentId: string | null }) => category.parentId === root.id)
+      .sort((left: { sortOrder: number }, right: { sortOrder: number }) => left.sortOrder - right.sortOrder);
+    expect(orderedChildren.map((category: { id: string }) => category.id)).toEqual([
+      secondChild.id,
+      child.id,
+    ]);
+
+    const reorder = await api()
+      .patch(`${categoriesPath}/reorder`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ categoryIds: [secondRoot.id, root.id] });
+    expect(reorder.status).toBe(200);
+    expect(reorder.body.slice(0, 2).map((category: { id: string }) => category.id)).toEqual([
+      secondRoot.id,
+      root.id,
+    ]);
+
+    const tenant = app.get(TenantPrismaService);
+    await tenant.run({ userId: owner.session.user.id, storeId: store.id }, (tx) =>
+      tx.product.create({
+        data: {
+          storeId: store.id,
+          categoryId: child.id,
+          name: "هاتف تجريبي",
+          sku: `CATEGORY-${randomUUID().slice(0, 8)}`,
+          price: 125,
+        },
+      }),
+    );
+
+    const categories = await api().get(categoriesPath).set(auth(owner.session.accessToken));
+    expect(categories.status).toBe(200);
+    expect(categories.body.find((category: { id: string }) => category.id === child.id).productCount).toBe(1);
+
+    const activity = await api()
+      .get(`/api/v1/stores/${store.id}/activity`)
+      .set(auth(owner.session.accessToken));
+    expect(activity.body.map((item: { action: string }) => item.action)).toContain("category.created");
+    expect(activity.body.map((item: { action: string }) => item.action)).toContain("category.reordered");
+
+    const linkedDelete = await api()
+      .delete(`${categoriesPath}/${child.id}`)
+      .set(auth(owner.session.accessToken));
+    expect(linkedDelete.status).toBe(409);
+    expect(linkedDelete.body.error.code).toBe("CATEGORY_HAS_PRODUCTS");
+
+    const staleOrder = await api()
+      .patch(`${categoriesPath}/reorder`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ categoryIds: [root.id] });
+    expect(staleOrder.status).toBe(409);
+    expect(staleOrder.body.error.code).toBe("CATEGORY_ORDER_STALE");
+  });
+
+  it("archives categories without active references and preserves archived relationships", async () => {
+    const owner = await registerUser("category_archive_owner");
+    const store = await createStore(owner.session.accessToken, "متجر الأرشفة");
+    const categoriesPath = `/api/v1/stores/${store.id}/categories`;
+
+    const unlinked = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "تصنيف غير مرتبط" });
+    expect(unlinked.status).toBe(201);
+    const unlinkedId = unlinked.body.id as string;
+    const archiveUnlinked = await api()
+      .delete(`${categoriesPath}/${unlinkedId}`)
+      .set(auth(owner.session.accessToken));
+    expect(archiveUnlinked.status).toBe(204);
+
+    const parent = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "تصنيف تاريخي" });
+    expect(parent.status).toBe(201);
+    const child = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "فرع تاريخي", parentId: parent.body.id });
+    expect(child.status).toBe(201);
+
+    const tenant = app.get(TenantPrismaService);
+    const historicalProduct = await tenant.run(
+      { userId: owner.session.user.id, storeId: store.id },
+      (tx) =>
+        tx.product.create({
+          data: {
+            storeId: store.id,
+            categoryId: child.body.id,
+            name: "منتج مؤرشف",
+            sku: `ARCHIVED-${randomUUID().slice(0, 8)}`,
+            price: 25,
+            deletedAt: new Date(),
+          },
+          select: { id: true, categoryId: true },
+        }),
+    );
+
+    const archiveChild = await api()
+      .delete(`${categoriesPath}/${child.body.id}`)
+      .set(auth(owner.session.accessToken));
+    expect(archiveChild.status).toBe(204);
+    const archiveParent = await api()
+      .delete(`${categoriesPath}/${parent.body.id}`)
+      .set(auth(owner.session.accessToken));
+    expect(archiveParent.status).toBe(204);
+
+    const history = await tenant.run(
+      { userId: owner.session.user.id, storeId: store.id },
+      async (tx) => ({
+        parent: await tx.category.findUnique({ where: { id: parent.body.id } }),
+        child: await tx.category.findUnique({ where: { id: child.body.id } }),
+        product: await tx.product.findUnique({
+          where: { id: historicalProduct.id },
+          select: { categoryId: true },
+        }),
+        unlinked: await tx.category.findUnique({ where: { id: unlinkedId } }),
+      }),
+    );
+    expect(history.parent?.deletedAt).not.toBeNull();
+    expect(history.child?.deletedAt).not.toBeNull();
+    expect(history.child?.parentId).toBe(parent.body.id);
+    expect(history.product?.categoryId).toBe(child.body.id);
+    expect(history.unlinked?.deletedAt).not.toBeNull();
+  });
+
+  it("reorders category children under an inactive parent", async () => {
+    const owner = await registerUser("category_reorder_inactive_owner");
+    const store = await createStore(owner.session.accessToken, "متجر ترتيب الفروع");
+    const categoriesPath = `/api/v1/stores/${store.id}/categories`;
+
+    const parent = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "تصنيف رئيسي" });
+    expect(parent.status).toBe(201);
+    const children = await Promise.all(
+      ["فرع أول", "فرع ثان"].map((name) =>
+        api()
+          .post(categoriesPath)
+          .set(auth(owner.session.accessToken))
+          .set("X-Forwarded-For", nextIp())
+          .send({ name, parentId: parent.body.id }),
+      ),
+    );
+    expect(children.map((response) => response.status)).toEqual([201, 201]);
+    const [first, second] = children.map((response) => response.body as { id: string });
+
+    for (const child of [first, second]) {
+      const deactivated = await api()
+        .patch(`${categoriesPath}/${child.id}`)
+        .set(auth(owner.session.accessToken))
+        .set("X-Forwarded-For", nextIp())
+        .send({ isActive: false });
+      expect(deactivated.status).toBe(200);
+    }
+    const deactivateParent = await api()
+      .patch(`${categoriesPath}/${parent.body.id}`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ isActive: false });
+    expect(deactivateParent.status).toBe(200);
+
+    const reordered = await api()
+      .patch(`${categoriesPath}/reorder`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ parentId: parent.body.id, categoryIds: [second.id, first.id] });
+    expect(reordered.status).toBe(200);
+    const orderedChildren = reordered.body
+      .filter((category: { parentId: string | null }) => category.parentId === parent.body.id)
+      .sort((left: { sortOrder: number }, right: { sortOrder: number }) => left.sortOrder - right.sortOrder);
+    expect(orderedChildren.map((category: { id: string; sortOrder: number }) => [category.id, category.sortOrder]))
+      .toEqual([[second.id, 0], [first.id, 1]]);
+  });
+
+  it("excludes archived products from category counts and archive restrictions", async () => {
+    const owner = await registerUser("category_product_count_owner");
+    const store = await createStore(owner.session.accessToken, "متجر عد المنتجات");
+    const categoriesPath = `/api/v1/stores/${store.id}/categories`;
+    const category = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "تصنيف المنتجات" });
+    expect(category.status).toBe(201);
+
+    const tenant = app.get(TenantPrismaService);
+    const product = await tenant.run(
+      { userId: owner.session.user.id, storeId: store.id },
+      (tx) =>
+        tx.product.create({
+          data: {
+            storeId: store.id,
+            categoryId: category.body.id,
+            name: "منتج للاختبار",
+            sku: `COUNT-${randomUUID().slice(0, 8)}`,
+            price: 35,
+          },
+          select: { id: true },
+        }),
+    );
+
+    const initialList = await api().get(categoriesPath).set(auth(owner.session.accessToken));
+    expect(initialList.body.find((item: { id: string }) => item.id === category.body.id).productCount).toBe(1);
+
+    await tenant.run({ userId: owner.session.user.id, storeId: store.id }, (tx) =>
+      tx.product.update({
+        where: { id: product.id },
+        data: { deletedAt: new Date() },
+      }),
+    );
+    const archivedList = await api().get(categoriesPath).set(auth(owner.session.accessToken));
+    expect(archivedList.body.find((item: { id: string }) => item.id === category.body.id).productCount).toBe(0);
+
+    const archiveCategory = await api()
+      .delete(`${categoriesPath}/${category.body.id}`)
+      .set(auth(owner.session.accessToken));
+    expect(archiveCategory.status).toBe(204);
+  });
+
+  it("enforces category viewing and management permissions and tenant boundaries", async () => {
+    const owner = await registerUser("category_permission_owner");
+    const store = await createStore(owner.session.accessToken, "متجر صلاحيات التصنيفات");
+    const categoriesPath = `/api/v1/stores/${store.id}/categories`;
+    const created = await api()
+      .post(categoriesPath)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "أدوات" });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+
+    const salesEmail = uniqueEmail("category_sales");
+    await api()
+      .post(`/api/v1/stores/${store.id}/invitations`)
+      .set(auth(owner.session.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ email: salesEmail, role: "sales", permissions: [] });
+    const salesToken = takeMail("invitation", salesEmail);
+    const salesResponse = await api()
+      .post("/api/v1/auth/register")
+      .set("X-Forwarded-For", nextIp())
+      .send({ fullName: "موظف التصنيفات", email: salesEmail, password: PASSWORD, acceptTerms: true });
+    expect(salesResponse.status).toBe(201);
+    const sales = salesResponse.body as Session;
+    const accepted = await api()
+      .post("/api/v1/invitations/accept")
+      .set(auth(sales.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ token: salesToken });
+    expect(accepted.status).toBe(200);
+
+    const view = await api().get(categoriesPath).set(auth(sales.accessToken));
+    expect(view.status).toBe(200);
+    expect(view.body).toHaveLength(1);
+    const deniedCreate = await api()
+      .post(categoriesPath)
+      .set(auth(sales.accessToken))
+      .set("X-Forwarded-For", nextIp())
+      .send({ name: "لا يسمح" });
+    expect(deniedCreate.status).toBe(403);
+
+    const outsider = await registerUser("category_outsider");
+    const deniedList = await api().get(categoriesPath).set(auth(outsider.session.accessToken));
+    expect(deniedList.status).toBe(403);
+    expect(deniedList.body.error.code).toBe("MEMBERSHIP_REQUIRED");
   });
 
   it("enforces role permissions and invitation flow end to end", async () => {

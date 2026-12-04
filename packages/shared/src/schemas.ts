@@ -151,3 +151,43 @@ export const memberUpdateSchema = z
 export type MemberUpdateInput = z.infer<typeof memberUpdateSchema>;
 
 export const storeSwitchSchema = z.object({ storeId: z.uuid({ message: "متجر غير صالح" }) });
+
+export const categoryCreateSchema = z.object({
+  name: z
+    .string({ message: AR.required })
+    .trim()
+    .min(1, { message: "اسم التصنيف مطلوب" })
+    .max(80, { message: "اسم التصنيف طويل جداً" }),
+  parentId: z.uuid({ message: "التصنيف الأب غير صالح" }).nullable().optional(),
+});
+export type CategoryCreateInput = z.infer<typeof categoryCreateSchema>;
+
+export const categoryUpdateSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, { message: "اسم التصنيف مطلوب" })
+      .max(80, { message: "اسم التصنيف طويل جداً" })
+      .optional(),
+    parentId: z.uuid({ message: "التصنيف الأب غير صالح" }).nullable().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, { message: "لا توجد تغييرات" });
+export type CategoryUpdateInput = z.infer<typeof categoryUpdateSchema>;
+
+export const categoryReorderSchema = z
+  .object({
+    parentId: z.uuid({ message: "التصنيف الأب غير صالح" }).nullable().optional(),
+    categoryIds: z.array(z.uuid({ message: "معرف تصنيف غير صالح" })).min(1, { message: "اختر تصنيفاً واحداً على الأقل" }),
+  })
+  .superRefine((value, context) => {
+    if (new Set(value.categoryIds).size !== value.categoryIds.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["categoryIds"],
+        message: "لا يمكن تكرار التصنيف في قائمة الترتيب",
+      });
+    }
+  });
+export type CategoryReorderInput = z.infer<typeof categoryReorderSchema>;

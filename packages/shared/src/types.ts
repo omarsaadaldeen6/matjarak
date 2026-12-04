@@ -101,6 +101,17 @@ export interface AuditActivityDto {
   createdAt: string;
 }
 
+export interface CategoryDto {
+  id: string;
+  name: string;
+  parentId: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  productCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminOverviewDto {
   counts: {
     users: number;
